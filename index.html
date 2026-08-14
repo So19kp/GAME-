@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐷🐔 Trang Trại Đồi Núi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1a3a1a, #2d5a2d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            padding: 16px;
+        }
+
+        .game-wrapper {
+            background: linear-gradient(180deg, #5b8c5a, #3d6b3d);
+            border-radius: 48px 48px 28px 28px;
+            padding: 24px 24px 20px 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7), inset 0 2px 4px rgba(255, 255, 200, 0.3);
+            border: 3px solid #7fb07f;
+            max-width: 960px;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 8px 12px 8px;
+            color: #f7f3d9;
+            text-shadow: 2px 2px 0 #2a4a2a;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+        }
+
+        .header .title {
+            font-size: 26px;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header .title span {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 18px;
+            backdrop-filter: blur(2px);
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 6px 18px 6px 18px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            font-size: 17px;
+        }
+        .stats .stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .stats .stat i {
+            font-style: normal;
+            font-size: 20px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            aspect-ratio: 900 / 520;
+            background: #7ec87e;
+            border-radius: 28px;
+            border: 4px solid #5b8c4b;
+            box-shadow: inset 0 0 0 2px #8fc08f, 0 8px 20px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px 14px;
+            padding-top: 16px;
+            padding-bottom: 4px;
+        }
+
+        .btn {
+            background: #f7f3d9;
+            border: none;
+            border-radius: 60px;
+            padding: 10px 22px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #2d4a2d;
+            box-shadow: 0 5px 0 #8faa6f, 0 8px 16px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            transition: all 0.07s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            border: 2px solid #d4dba8;
+            letter-spacing: 0.4px;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #8faa6f, 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover:not(:active) {
+            background: #fffbe6;
+            transform: scale(1.02);
+        }
+
+        .btn-green {
+            background: #90c290;
+            color: #1f3a1f;
+            box-shadow: 0 5px 0 #4f7a4f, 0 8px 16px rgba(0, 0, 0, 0.25);
+            border-color: #b0d8b0;
+        }
+
+        .btn-pink {
+            background: #f7b8b8;
+            color: #5a2e2e;
+            box-shadow: 0 5px 0 #b16a6a, 0 8px 16px rgba(0, 0, 0, 0.25);
+            border-color: #fad0d0;
+        }
+
+        .btn-gold {
+            background: #f7d98c;
+            color: #5a4520;
+            box-shadow: 0 5px 0 #b8963e, 0 8px 16px rgba(0, 0, 0, 0.25);
+            border-color: #f7e5a8;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #8faa6f;
+            pointer-events: none;
+            filter: grayscale(0.3);
+        }
+
+        .btn .badge {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 30px;
+            padding: 0 10px;
+            font-size: 15px;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            .game-wrapper {
+                padding: 14px 14px 16px 14px;
+                border-radius: 32px;
+            }
+            .header .title {
+                font-size: 20px;
+            }
+            .stats {
+                font-size: 14px;
+                padding: 4px 12px;
+                gap: 6px 12px;
+            }
+            .btn {
+                padding: 8px 14px;
+                font-size: 14px;
+            }
+            .controls {
+                gap: 6px 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+            }
+            .header .title {
+                justify-content: center;
+                font-size: 18px;
+            }
+            .stats {
+                justify-content: center;
+                font-size: 13px;
+            }
+            .btn {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2a3a1aee;
+            color: #f7f3d9;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 18px;
+            backdrop-filter: blur(6px);
+            border: 2px solid #b0d8a0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            z-index: 999;
+            text-align: center;
+            max-width: 90%;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <!-- Header -->
+        <div class="header">
+            <div class="title">
+                🌄 Trang Trại
+                <span>🐷🐔</span>
+            </div>
+            <div class="stats" id="statsPanel">
+                <div class="stat"><i>🪙</i> <span id="moneyDisplay">100</span></div>
+                <div class="stat"><i>🌾</i> <span id="feedDisplay">10</span></div>
+                <div class="stat"><i>🥚</i> <span id="eggDisplay">0</span></div>
+                <div class="stat"><i>🥩</i> <span id="meatDisplay">0</span></div>
+                <div class="stat"><i>🐷</i> <span id="pigCount">0</span></div>
+                <div class="stat"><i>🐔</i> <span id="chickenCount">0</span></div>
+            </div>
+        </div>
+
+        <!-- Canvas -->
+        <canvas id="gameCanvas" width="900" height="520"></canvas>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn btn-pink" id="buyPigBtn">🐷 Mua Lợn <span class="badge">50</span></button>
+            <button class="btn btn-gold" id="buyChickenBtn">🐔 Mua Gà <span class="badge">30</span></button>
+            <button class="btn btn-green" id="buyFeedBtn">🌾 Mua Thức Ăn <span class="badge">5</span></button>
+            <button class="btn" id="sellEggsBtn">🥚 Bán Trứng <span class="badge">10</span></button>
+            <button class="btn" id="sellMeatBtn">🥩 Bán Thịt <span class="badge">20</span></button>
+            <button class="btn" id="feedAllBtn">🍽️ Cho Ăn Tất Cả</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">🐷 Đã cho ăn!</div>
+
+    <script>
+        // ============================================================
+        //  GAME LOGIC
+        // ============================================================
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 900,
+            H = 520;
+
+        // DOM refs
+        const $ = id => document.getElementById(id);
+        const moneyDisplay = $('moneyDisplay');
+        const feedDisplay = $('feedDisplay');
+        const eggDisplay = $('eggDisplay');
+        const meatDisplay = $('meatDisplay');
+        const pigCount = $('pigCount');
+        const chickenCount = $('chickenCount');
+
+        // Toast
+        const toastEl = $('toast');
+        let toastTimer = null;
+
+        function showToast(msg, duration = 1800) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
+        }
+
+        // Game state
+        const game = {
+            money: 100,
+            feed: 10,
+            eggs: 0,
+            meat: 0,
+            animals: [],
+            idCounter: 1,
+            particles: [],
+            clouds: [],
+            trees: [],
+            time: 0,
+            gameOver: false,
+        };
+
+        // ------ Clouds ------
+        function initClouds() {
+            game.clouds = [];
+            for (let i = 0; i < 5; i++) {
+                game.clouds.push({
+                    x: Math.random() * W,
+                    y: 10 + Math.random() * 70,
+                    w: 60 + Math.random() * 100,
+                    speed: 0.15 + Math.random() * 0.25,
+                    opacity: 0.5 + Math.random() * 0.4,
+                });
+            }
+        }
+        initClouds();
+
+        // ------ Trees (decoration) ------
+        function initTrees() {
+            game.trees = [];
+            const positions = [
+                [40, 320],
+                [120, 300],
+                [800, 340],
+                [860, 280],
+                [30, 420],
+                [870, 430],
+                [500, 380],
+                [550, 350],
+                [200, 420],
+                [700, 400],
+                [60, 180],
+                [840, 190]
+            ];
+            for (const [x, y] of positions) {
+                game.trees.push({
+                    x,
+                    y,
+                    size: 30 + Math.random() * 35,
+                    shade: 0.7 + Math.random() * 0.3,
+                });
+            }
+        }
+        initTrees();
+
+        // ------ Animal class ------
+        function createAnimal(type, x, y) {
+            const size = type === 'pig' ? 32 : 24;
+            return {
+                id: game.idCounter++,
+                type: type, // 'pig' | 'chicken'
+                x: x || 100 + Math.random() * 700,
+                y: y || 100 + Math.random() * 300,
+                targetX: 0,
+                targetY: 0,
+                size: size,
+                hunger: 75, // 0..100
+                produceTimer: 0,
+                alive: true,
+                speed: 0.6 + Math.random() * 0.4,
+                moveTimer: 0,
+                dir: Math.random() * Math.PI * 2,
+                // animation
+                wingAngle: 0,
+                earWiggle: 0,
+                // render offset
+                bob: Math.random() * 100,
+                // đếm thời gian sống (giây)
+                age: 0,
+                // đã tạo sản phẩm chưa
+                hasProduced: false,
+            };
+        }
+
+        // ------ Spawn initial animals ------
+        function initAnimals() {
+            game.animals = [];
+            for (let i = 0; i < 3; i++) {
+                const pig = createAnimal('pig', 150 + i * 80, 280 + Math.random() * 60);
+                pig.hunger = 60 + Math.random() * 30;
+                game.animals.push(pig);
+            }
+            for (let i = 0; i < 4; i++) {
+                const chicken = createAnimal('chicken', 500 + i * 60, 250 + Math.random() * 80);
+                chicken.hunger = 60 + Math.random() * 30;
+                game.animals.push(chicken);
+            }
+        }
+        initAnimals();
+
+        // ------ Helpers ------
+        function rand(min, max) { return min + Math.random() * (max - min); }
+
+        function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
+
+        function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+        function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
+
+        // ------ Find new target for animal ------
+        function setNewTarget(animal) {
+            const margin = 40;
+            animal.targetX = clamp(rand(margin, W - margin), margin, W - margin);
+            animal.targetY = clamp(rand(margin, H - margin), margin, H - margin);
+            // tránh đi vào chuồng quá nhiều (giữ cho động vật phân tán)
+            if (animal.targetX > 350 && animal.targetX < 550 && animal.targetY > 150 && animal.targetY < 300) {
+                animal.targetX = rand(50, 340);
+                animal.targetY = rand(50, 400);
+            }
+            animal.moveTimer = 120 + randInt(0, 160);
+        }
+
+        // set initial targets
+        game.animals.forEach(a => setNewTarget(a));
+
+        // ------ Buy / Sell ------
+        function buyPig() {
+            if (game.money < 50) { showToast('💰 Không đủ tiền mua lợn!'); return; }
+            if (game.animals.length >= 25) { showToast('🐖 Trang trại quá đông!'); return; }
+            game.money -= 50;
+            const pig = createAnimal('pig');
+            pig.hunger = 70;
+            setNewTarget(pig);
+            game.animals.push(pig);
+            showToast('🐷 Đã mua một chú lợn mới!');
+            updateUI();
+        }
+
+        function buyChicken() {
+            if (game.money < 30) { showToast('💰 Không đủ tiền mua gà!'); return; }
+            if (game.animals.length >= 25) { showToast('🐔 Trang trại quá đông!'); return; }
+            game.money -= 30;
+            const chicken = createAnimal('chicken');
+            chicken.hunger = 70;
+            setNewTarget(chicken);
+            game.animals.push(chicken);
+            showToast('🐔 Đã mua một chú gà mới!');
+            updateUI();
+        }
+
+        function buyFeed() {
+            if (game.money < 5) { showToast('💰 Không đủ tiền mua thức ăn!'); return; }
+            game.money -= 5;
+            game.feed += 3;
+            showToast('🌾 Đã mua 3 phần thức ăn!');
+            updateUI();
+        }
+
+        function sellEggs() {
+            if (game.eggs <= 0) { showToast('🥚 Không có trứng để bán!'); return; }
+            const count = game.eggs;
+            const earned = count * 10;
+            game.money += earned;
+            game.eggs = 0;
+            showToast(`🥚 Đã bán ${count} trứng, kiếm được ${earned} 🪙!`);
+            updateUI();
+        }
+
+        function sellMeat() {
+            if (game.meat <= 0) { showToast('🥩 Không có thịt để bán!'); return; }
+            const count = game.meat;
+            const earned = count * 20;
+            game.money += earned;
+            game.meat = 0;
+            showToast(`🥩 Đã bán ${count} thịt, kiếm được ${earned} 🪙!`);
+            updateUI();
+        }
+
+        function feedAll() {
+            if (game.feed <= 0) { showToast('🌾 Hết thức ăn! Hãy mua thêm.'); return; }
+            let fed = 0;
+            for (const a of game.animals) {
+                if (!a.alive) continue;
+                if (a.hunger < 90 && game.feed > 0) {
+                    const need = Math.min(25, 100 - a.hunger);
+                    a.hunger = Math.min(100, a.hunger + need);
+                    game.feed -= 1;
+                    fed++;
+                    if (game.feed <= 0) break;
+                }
+            }
+            if (fed === 0) {
+                if (game.feed <= 0) showToast('🌾 Hết thức ăn!');
+                else showToast('🐷🐔 Tất cả đã no!');
+            } else {
+                showToast(`🍽️ Đã cho ${fed} con ăn!`);
+            }
+            updateUI();
+        }
+
+        // ------ Feed a specific animal (click) ------
+        function feedAnimal(animal) {
+            if (!animal.alive) return false;
+            if (game.feed <= 0) { showToast('🌾 Hết thức ăn!'); return false; }
+            if (animal.hunger >= 95) { showToast('😋 Con này đã no!'); return false; }
+            const need = Math.min(20, 100 - animal.hunger);
+            animal.hunger = Math.min(100, animal.hunger + need);
+            game.feed -= 1;
+            // spawn particle: food
+            spawnFeedParticle(animal.x, animal.y - 20);
+            showToast(`🍽️ Đã cho ${animal.type === 'pig' ? 'lợn' : 'gà'} ăn!`);
+            updateUI();
+            return true;
+        }
+
+        // ------ Particles (hiệu ứng) ------
+        function spawnFeedParticle(x, y) {
+            for (let i = 0; i < 6; i++) {
+                game.particles.push({
+                    x,
+                    y: y - 6,
+                    vx: rand(-1.2, 1.2),
+                    vy: rand(-2.5, -0.5),
+                    life: 40 + randInt(0, 20),
+                    maxLife: 60,
+                    size: 4 + rand(0, 5),
+                    color: `hsl(40, 70%, ${50 + rand(0, 30)}%)`,
+                    type: 'feed',
+                });
+            }
+        }
+
+        function spawnProductParticle(x, y, type) {
+            const emoji = type === 'egg' ? '🥚' : '🥩';
+            for (let i = 0; i < 8; i++) {
+                game.particles.push({
+                    x: x + rand(-12, 12),
+                    y: y + rand(-8, 8),
+                    vx: rand(-1.8, 1.8),
+                    vy: rand(-3.5, -1.0),
+                    life: 50 + randInt(0, 30),
+                    maxLife: 80,
+                    size: 12 + rand(0, 8),
+                    color: type === 'egg' ? '#f5f0d0' : '#d48a6a',
+                    emoji: emoji,
+                    type: 'product',
+                });
+            }
+        }
+
+        // ------ Update ------
+        function update(dt) {
+            if (game.gameOver) return;
+            game.time += dt;
+
+            // update clouds
+            for (const c of game.clouds) {
+                c.x += c.speed;
+                if (c.x > W + c.w) c.x = -c.w - 20;
+            }
+
+            // update animals
+            for (const a of game.animals) {
+                if (!a.alive) continue;
+
+                a.age += dt;
+
+                // hunger giảm dần
+                a.hunger -= 0.08 * dt;
+                if (a.hunger < 0) {
+                    a.hunger = 0;
+                    a.alive = false;
+                    showToast(`💔 Một con ${a.type === 'pig' ? 'lợn' : 'gà'} đã chết vì đói!`);
+                    updateUI();
+                    continue;
+                }
+
+                // Sản xuất sản phẩm khi đủ no
+                if (a.hunger >= 70) {
+                    a.produceTimer += dt;
+                    const threshold = a.type === 'pig' ? 8 : 5; // lợn lâu hơn
+                    if (a.produceTimer >= threshold) {
+                        a.produceTimer = 0;
+                        // tạo sản phẩm
+                        if (a.type === 'pig') {
+                            game.meat += 1;
+                            spawnProductParticle(a.x, a.y - 20, 'meat');
+                            showToast('🥩 Thu hoạch thịt!');
+                        } else {
+                            game.eggs += 1;
+                            spawnProductParticle(a.x, a.y - 18, 'egg');
+                            showToast('🥚 Thu hoạch trứng!');
+                        }
+                        a.hunger = Math.max(50, a.hunger - 15); // giảm no sau khi sản xuất
+                        updateUI();
+                    }
+                } else {
+                    a.produceTimer = Math.max(0, a.produceTimer - 0.5 * dt);
+                }
+
+                // Di chuyển đến target
+                const dx = a.targetX - a.x;
+                const dy = a.targetY - a.y;
+                const d = Math.hypot(dx, dy);
+                if (d > 3) {
+                    const step = Math.min(a.speed * dt * 1.2, d);
+                    a.x += (dx / d) * step;
+                    a.y += (dy / d) * step;
+                } else {
+                    a.moveTimer -= dt;
+                    if (a.moveTimer <= 0) {
+                        setNewTarget(a);
+                    }
+                }
+
+                // Giới hạn biên
+                a.x = clamp(a.x, 15, W - 15);
+                a.y = clamp(a.y, 20, H - 20);
+
+                // animation
+                a.wingAngle += dt * 0.04;
+                a.earWiggle += dt * 0.02;
+            }
+
+            // update particles
+            for (let i = game.particles.length - 1; i >= 0; i--) {
+                const p = game.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.06;
+                p.life -= dt;
+                if (p.life <= 0) {
+                    game.particles.splice(i, 1);
+                }
+            }
+
+            // tự động giảm food nếu quá nhiều động vật (cơ chế phụ)
+            // không cần
+        }
+
+        // ------ Render ------
+        function drawBackground() {
+            // Sky gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.65);
+            skyGrad.addColorStop(0, '#b3d9ff');
+            skyGrad.addColorStop(0.5, '#c6e6ff');
+            skyGrad.addColorStop(1, '#b8e0b8');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Sun
+            const sunX = 780,
+                sunY = 52;
+            const grd = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 70);
+            grd.addColorStop(0, '#fffbe6');
+            grd.addColorStop(0.3, '#ffe066');
+            grd.addColorStop(0.7, '#ffcc44');
+            grd.addColorStop(1, '#ffb80000');
+            ctx.fillStyle = grd;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 70, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sun core
+            ctx.fillStyle = '#fff7d0';
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffe87a';
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Clouds
+            for (const c of game.clouds) {
+                ctx.globalAlpha = c.opacity;
+                ctx.fillStyle = '#f0f8ff';
+                const r = c.w * 0.3;
+                ctx.beginPath();
+                ctx.ellipse(c.x, c.y, c.w * 0.5, r, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(c.x - c.w * 0.35, c.y + 6, c.w * 0.3, r * 0.7, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(c.x + c.w * 0.35, c.y + 4, c.w * 0.3, r * 0.75, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            // Mountains background
+            ctx.fillStyle = '#5f8b5f';
+            ctx.beginPath();
+            ctx.moveTo(0, 280);
+            ctx.quadraticCurveTo(150, 140, 300, 270);
+            ctx.quadraticCurveTo(420, 180, 560, 260);
+            ctx.quadraticCurveTo(700, 160, 900, 250);
+            ctx.lineTo(900, 520);
+            ctx.lineTo(0, 520);
+            ctx.fill();
+
+            ctx.fillStyle = '#4d7a4d';
+            ctx.beginPath();
+            ctx.moveTo(0, 320);
+            ctx.quadraticCurveTo(200, 210, 400, 300);
+            ctx.quadraticCurveTo(600, 230, 900, 290);
+            ctx.lineTo(900, 520);
+            ctx.lineTo(0, 520);
+            ctx.fill();
+
+            // Grass
+            ctx.fillStyle = '#6b9f6b';
+            ctx.fillRect(0, 320, W, 200);
+
+            // Grass texture (strokes)
+            ctx.strokeStyle = '#5a8f5a';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 160; i++) {
+                const gx = (i * 23 + 7) % W;
+                const gy = 330 + (i * 13) % 130;
+                ctx.beginPath();
+                ctx.moveTo(gx, gy);
+                ctx.lineTo(gx + 4, gy - 12 - (i % 7));
+                ctx.stroke();
+            }
+
+            // Fence
+            ctx.strokeStyle = '#8b6b4b';
+            ctx.lineWidth = 5;
+            // hàng rào ngang
+            const fenceY = 380;
+            for (let x = 0; x < W; x += 30) {
+                ctx.fillStyle = '#b08a5a';
+                ctx.fillRect(x, fenceY - 4, 6, 30);
+                ctx.fillRect(x + 14, fenceY - 4, 6, 30);
+                ctx.fillStyle = '#8b6b4b';
+                ctx.fillRect(x + 4, fenceY + 2, 12, 6);
+                ctx.fillRect(x + 4, fenceY + 14, 12, 6);
+            }
+            // hàng rào dọc
+            for (let y = fenceY - 10; y < fenceY + 40; y += 20) {
+                ctx.fillStyle = '#b08a5a';
+                ctx.fillRect(20, y, 6, 12);
+                ctx.fillRect(W - 26, y, 6, 12);
+            }
+
+            // Trees
+            for (const t of game.trees) {
+                const s = t.size;
+                // trunk
+                ctx.fillStyle = '#7a5a3a';
+                ctx.fillRect(t.x - 4, t.y - 8, 8, 22);
+                // canopy
+                const g = ctx.createRadialGradient(t.x, t.y - 16, 4, t.x, t.y - 16, s * 0.9);
+                g.addColorStop(0, `hsl(130, 55%, ${35 + t.shade * 25}%)`);
+                g.addColorStop(0.7, `hsl(130, 50%, ${25 + t.shade * 20}%)`);
+                g.addColorStop(1, `hsl(130, 45%, ${20 + t.shade * 15}%)`);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y - 18, s * 0.9, 0, Math.PI * 2);
+                ctx.fill();
+                // highlight
+                ctx.fillStyle = `hsla(130, 60%, 70%, 0.15)`;
+                ctx.beginPath();
+                ctx.arc(t.x - 6, t.y - 28, s * 0.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Small flowers
+            const colors = ['#f7b8d0', '#f7e080', '#e8b0f0', '#f0b080'];
+            for (let i = 0; i < 30; i++) {
+                const fx = (i * 47 + 13) % W;
+                const fy = 340 + (i * 31) % 120 + 20;
+                ctx.fillStyle = colors[i % colors.length];
+                for (let p = 0; p < 5; p++) {
+                    const ang = p / 5 * Math.PI * 2 + i;
+                    ctx.beginPath();
+                    ctx.arc(fx + Math.cos(ang) * 4, fy + Math.sin(ang) * 4, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#f7f0a0';
+                ctx.beginPath();
+                ctx.arc(fx, fy, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawAnimal(a) {
+            if (!a.alive) return;
+            const x = a.x,
+                y = a.y;
+            const s = a.size;
+            const isPig = a.type === 'pig';
+            const scale = s / (isPig ? 32 : 24);
+
+            // Shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.15)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + s * 0.5, s * 0.7, s * 0.25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Body
+            if (isPig) {
+                // Pig
+                const bodyColor = `hsl(340, 70%, ${65 + (100 - a.hunger) * 0.15}%)`;
+                ctx.fillStyle = bodyColor;
+                ctx.shadowColor = 'rgba(0,0,0,0.1)';
+                ctx.shadowBlur = 8;
+                // body
+                ctx.beginPath();
+                ctx.ellipse(x, y + 2, s * 0.8, s * 0.65, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // head
+                ctx.beginPath();
+                ctx.ellipse(x + s * 0.75, y - 4, s * 0.5, s * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // snout
+                ctx.fillStyle = '#d96a7a';
+                ctx.beginPath();
+                ctx.ellipse(x + s * 1.05, y, s * 0.25, s * 0.2, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // nostrils
+                ctx.fillStyle = '#6a3a3a';
+                ctx.beginPath();
+                ctx.arc(x + s * 0.98, y - 4, 2.5 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + s * 1.12, y - 4, 2.5 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                // eyes
+                ctx.fillStyle = '#1a1a1a';
+                ctx.beginPath();
+                ctx.arc(x + s * 0.78, y - 12, 3.5 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + s * 0.98, y - 12, 3.5 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                // eye shine
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(x + s * 0.76, y - 14, 1.4 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + s * 0.96, y - 14, 1.4 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                // ears
+                ctx.fillStyle = bodyColor;
+                const earAng = Math.sin(a.earWiggle * 0.7) * 0.15;
+                ctx.beginPath();
+                ctx.ellipse(x + s * 0.45, y - 18, 6 * scale, 12 * scale, -0.3 + earAng, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(x + s * 0.95, y - 18, 6 * scale, 12 * scale, 0.3 - earAng, 0, Math.PI * 2);
+                ctx.fill();
+                // legs
+                ctx.fillStyle = bodyColor;
+                const legOff = Math.sin(a.wingAngle * 2) * 2;
+                ctx.fillRect(x - s * 0.5, y + s * 0.35, 5 * scale, 10 * scale + legOff);
+                ctx.fillRect(x - s * 0.2, y + s * 0.35, 5 * scale, 10 * scale - legOff);
+                ctx.fillRect(x + s * 0.25, y + s * 0.35, 5 * scale, 10 * scale + legOff);
+                ctx.fillRect(x + s * 0.55, y + s * 0.35, 5 * scale, 10 * scale - legOff);
+                // tail (xinh)
+                ctx.strokeStyle = bodyColor;
+                ctx.lineWidth = 3 * scale;
+                ctx.beginPath();
+                for (let t = 0; t < 1; t += 0.1) {
+                    const tx = x - s * 0.75 + t * 8;
+                    const ty = y - 6 + Math.sin(t * 12 + a.wingAngle * 0.7) * 4 * t;
+                    if (t === 0) ctx.moveTo(tx, ty);
+                    else ctx.lineTo(tx, ty);
+                }
+                ctx.stroke();
+                // Hunger indicator (bar)
+                drawHungerBar(a, x, y - s * 0.9);
+
+                ctx.shadowBlur = 0;
+            } else {
+                // Chicken
+                const bodyColor = `hsl(45, 80%, ${55 + (100 - a.hunger) * 0.2}%)`;
+                ctx.fillStyle = bodyColor;
+                ctx.shadowColor = 'rgba(0,0,0,0.1)';
+                ctx.shadowBlur = 6;
+                // body
+                ctx.beginPath();
+                ctx.ellipse(x, y + 2, s * 0.7, s * 0.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // head
+                ctx.beginPath();
+                ctx.ellipse(x + s * 0.7, y - 6, s * 0.45, s * 0.45, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // comb
+                ctx.fillStyle = '#d04040';
+                for (let i = 0; i < 3; i++) {
+                    const cx = x + s * 0.6 + i * 5 * scale;
+                    const cy = y - 16 - Math.sin(i * 1.2) * 4 * scale;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 5 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // beak
+                ctx.fillStyle = '#e8a030';
+                ctx.beginPath();
+                ctx.moveTo(x + s * 1.05, y - 4);
+                ctx.lineTo(x + s * 1.3, y - 2);
+                ctx.lineTo(x + s * 1.05, y + 2);
+                ctx.fill();
+                // eyes
+                ctx.fillStyle = '#1a1a1a';
+                ctx.beginPath();
+                ctx.arc(x + s * 0.78, y - 12, 3 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + s * 0.98, y - 12, 3 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(x + s * 0.76, y - 14, 1.2 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + s * 0.96, y - 14, 1.2 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                // wing
+                ctx.fillStyle = `hsl(40, 70%, ${50 + (100 - a.hunger) * 0.15}%)`;
+                const wingAng = Math.sin(a.wingAngle * 0.8) * 0.2;
+                ctx.beginPath();
+                ctx.ellipse(x - s * 0.35, y + 2, s * 0.35, s * 0.25, -0.5 + wingAng, 0, Math.PI * 2);
+                ctx.fill();
+                // tail feathers
+                ctx.fillStyle = `hsl(30, 60%, 45%)`;
+                for (let i = 0; i < 4; i++) {
+                    const tx = x - s * 0.65 + i * 4 * scale;
+                    const ty = y - 2 + Math.sin(i * 1.7) * 6 * scale;
+                    ctx.beginPath();
+                    ctx.ellipse(tx, ty, 4 * scale, 10 * scale, 0.4 + i * 0.1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // legs
+                ctx.strokeStyle = '#d08040';
+                ctx.lineWidth = 3 * scale;
+                const legOff2 = Math.sin(a.wingAngle * 1.5) * 2;
+                ctx.beginPath();
+                ctx.moveTo(x - s * 0.2, y + s * 0.4);
+                ctx.lineTo(x - s * 0.2 + legOff2, y + s * 0.7);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x + s * 0.2, y + s * 0.4);
+                ctx.lineTo(x + s * 0.2 - legOff2, y + s * 0.7);
+                ctx.stroke();
+                // feet
+                ctx.strokeStyle = '#d08040';
+                ctx.lineWidth = 2 * scale;
+                for (let f = -1; f <= 1; f += 2) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + f * s * 0.2 + legOff2, y + s * 0.7);
+                    ctx.lineTo(x + f * s * 0.2 + legOff2 + f * 6 * scale, y + s * 0.75);
+                    ctx.stroke();
+                }
+                // Hunger bar
+                drawHungerBar(a, x, y - s * 0.9);
+
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawHungerBar(a, x, y) {
+            const barW = 30,
+                barH = 4;
+            const barX = x - barW / 2;
+            const barY = y - 6;
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.fillRect(barX, barY, barW, barH);
+            const pct = clamp(a.hunger / 100, 0, 1);
+            const col = `hsl(${pct * 120}, 70%, 45%)`;
+            ctx.fillStyle = col;
+            ctx.fillRect(barX + 1, barY + 1, (barW - 2) * pct, barH - 2);
+        }
+
+        function drawParticles() {
+            for (const p of game.particles) {
+                const alpha = clamp(p.life / p.maxLife, 0, 1);
+                if (p.emoji) {
+                    ctx.font = `${p.size}px serif`;
+                    ctx.globalAlpha = alpha;
+                    ctx.fillText(p.emoji, p.x - p.size / 2, p.y + p.size / 2);
+                    ctx.globalAlpha = 1;
+                } else {
+                    ctx.globalAlpha = alpha * 0.8;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * alpha, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+            }
+        }
+
+        function drawUIOverlay() {
+            // Vẽ chỉ dẫn nhẹ trên canvas
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.font = '14px "Segoe UI", sans-serif';
+            ctx.fillStyle = '#f7f3d9';
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            ctx.shadowBlur = 6;
+            ctx.fillText('✨ Click vào động vật để cho ăn', 16, 28);
+            ctx.shadowBlur = 0;
+        }
+
+        // ------ Main render ------
+        function render() {
+            ctx.clearRect(0, 0, W, H);
+            drawBackground();
+            // draw animals (sắp xếp theo y để tạo chiều sâu)
+            const sorted = [...game.animals].filter(a => a.alive).sort((a, b) => a.y - b.y);
+            for (const a of sorted) {
+                drawAnimal(a);
+            }
+            drawParticles();
+            drawUIOverlay();
+        }
+
+        // ------ Game loop ------
+        let lastTime = 0;
+
+        function gameLoop(timestamp) {
+            const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+            lastTime = timestamp;
+            update(dt);
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ------ UI update ------
+        function updateUI() {
+            moneyDisplay.textContent = Math.floor(game.money);
+            feedDisplay.textContent = Math.floor(game.feed);
+            eggDisplay.textContent = Math.floor(game.eggs);
+            meatDisplay.textContent = Math.floor(game.meat);
+            const pigs = game.animals.filter(a => a.alive && a.type === 'pig').length;
+            const chickens = game.animals.filter(a => a.alive && a.type === 'chicken').length;
+            pigCount.textContent = pigs;
+            chickenCount.textContent = chickens;
+        }
+
+        // ------ Click handler (feed animal) ------
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = W / rect.width;
+            const scaleY = H / rect.height;
+            const mx = (e.clientX - rect.left) * scaleX;
+            const my = (e.clientY - rect.top) * scaleY;
+
+            // Find animal closest to click (within radius)
+            let closest = null;
+            let minDist = 60;
+            for (const a of game.animals) {
+                if (!a.alive) continue;
+                const d = dist({ x: mx, y: my }, a);
+                if (d < minDist) {
+                    minDist = d;
+                    closest = a;
+                }
+            }
+            if (closest) {
+                feedAnimal(closest);
+            } else {
+                // Click on ground -> show hint
+                showToast('🌿 Nhấn vào động vật để cho ăn!', 1200);
+            }
+        });
+
+        // Touch support
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = W / rect.width;
+            const scaleY = H / rect.height;
+            const mx = (touch.clientX - rect.left) * scaleX;
+            const my = (touch.clientY - rect.top) * scaleY;
+
+            let closest = null;
+            let minDist = 70;
+            for (const a of game.animals) {
+                if (!a.alive) continue;
+                const d = dist({ x: mx, y: my }, a);
+                if (d < minDist) {
+                    minDist = d;
+                    closest = a;
+                }
+            }
+            if (closest) {
+                feedAnimal(closest);
+            } else {
+                showToast('🌿 Nhấn vào động vật để cho ăn!', 1200);
+            }
+         }, { passive: false });
+
+        // ------ Button bindings ------
+        $('buyPigBtn').addEventListener('click', buyPig);
+        $('buyChickenBtn').addEventListener('click', buyChicken);
+        $('buyFeedBtn').addEventListener('click', buyFeed);
+        $('sellEggsBtn').addEventListener('click', sellEggs);
+        $('sellMeatBtn').addEventListener('click', sellMeat);
+        $('feedAllBtn').addEventListener('click', feedAll);
+
+        // ------ Keyboard shortcuts (chill) ------
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'p' || e.key === 'P') buyPig();
+            if (e.key === 'c' || e.key === 'C') buyChicken();
+            if (e.key === 'f' || e.key === 'F') buyFeed();
+            if (e.key === 'e' || e.key === 'E') sellEggs();
+            if (e.key === 'm' || e.key === 'M') sellMeat();
+            if (e.key === ' ') { e.preventDefault();
+                feedAll(); }
+        });
+
+        // ------ Start ------
+        updateUI();
+        requestAnimationFrame(gameLoop);
+
+        // Auto-save (không cần)
+        // Auto-feed reminder
+        setInterval(() => {
+            const hungry = game.animals.filter(a => a.alive && a.hunger < 30);
+            if (hungry.length > 0 && game.feed > 0) {
+                // gợi ý nhẹ
+            }
+        }, 10000);
+
+        // Thông báo chào mừng
+        setTimeout(() => {
+            showToast('🌄 Chào mừng đến trang trại! Click vào động vật để cho ăn.', 2500);
+        }, 600);
+
+        console.log('🐷🐔 Trang Trại Đồi Núi - Game Chill');
+        console.log('🎮 Phím tắt: P=mua lợn, C=mua gà, F=mua thức ăn, E=bán trứng, M=bán thịt, Space=cho ăn tất cả');
+    </script>
+</body>
+</html>
